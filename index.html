@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nifty Options Live Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo">
+      <i class="ti ti-chart-candle"></i>
+      <div>
+        Nifty Options Live
+        <div class="logo-sub">Daily Trading Dashboard</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="status-pill" class="pill off">
+        <span class="dot r" id="status-dot"></span>
+        <span id="status-txt">Offline</span>
+      </span>
+      <span id="clock" class="clock"></span>
+    </div>
+  </div>
+
+  <div class="conn-card" id="conn-card">
+    <div class="conn-title"><i class="ti ti-plug"></i> Connect Zerodha Kite</div>
+    <div class="conn-desc">
+      Enter your Kite <code>API Key</code> and <code>Access Token</code> for live data.
+      The access token is valid for one trading day — get it from your Kite Connect app's redirect URL after login.
+      Or click <strong>Demo</strong> to explore with simulated data.
+    </div>
+    <div class="conn-form">
+      <input type="password" id="inp-key" placeholder="API Key" autocomplete="off" />
+      <input type="password" id="inp-tok" placeholder="Access Token" autocomplete="off" />
+      <button class="btn accent" onclick="connectLive()"><i class="ti ti-plug"></i> Connect Live</button>
+      <button class="btn" onclick="startDemo()"><i class="ti ti-player-play"></i> Demo Mode</button>
+    </div>
+  </div>
+
+  <div class="ctrls">
+    <select id="sel-idx" onchange="onIndexChange()">
+      <option value="NIFTY">Nifty 50</option>
+      <option value="BANKNIFTY">Bank Nifty</option>
+      <option value="FINNIFTY">Fin Nifty</option>
+      <option value="MIDCPNIFTY">Midcap Nifty</option>
+    </select>
+    <select id="sel-exp">
+      <option>Loading expiries...</option>
+    </select>
+    <button class="btn" onclick="manualRefresh()"><i class="ti ti-refresh"></i> Refresh Now</button>
+    <button class="btn" onclick="exportCSV()"><i class="ti ti-download"></i> Export CSV</button>
+    <button class="btn" onclick="generateReport()"><i class="ti ti-file-text"></i> Daily Report</button>
+  </div>
+
+  <div class="next-refresh-lbl" id="next-lbl">Next refresh in —</div>
+  <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+
+  <div class="stats-grid">
+    <div class="sc"><div class="sc-l">Future Price</div><div class="sc-v" id="sv-fut">—</div></div>
+    <div class="sc"><div class="sc-l">ATM Strike</div><div class="sc-v" id="sv-atm">—</div></div>
+    <div class="sc"><div class="sc-l">PCR</div><div class="sc-v" id="sv-pcr">—</div><div class="sc-sub" id="sv-pcr-lbl">—</div></div>
+    <div class="sc"><div class="sc-l">CE IV</div><div class="sc-v" id="sv-ce-iv">—</div></div>
+    <div class="sc"><div class="sc-l">PE IV</div><div class="sc-v" id="sv-pe-iv">—</div></div>
+    <div class="sc"><div class="sc-l">Day High</div><div class="sc-v up" id="sv-high">—</div></div>
+    <div class="sc"><div class="sc-l">Day Low</div><div class="sc-v dn" id="sv-low">—</div></div>
+    <div class="sc"><div class="sc-l">Net Change</div><div class="sc-v" id="sv-chg">—</div></div>
+  </div>
+
+  <div class="section-label">15-Min Options Chain</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="left">Time</th>
+          <th>Future Price</th>
+          <th>OI (Contracts)</th>
+          <th>Price Move</th>
+          <th>OI Move</th>
+          <th>PCR</th>
+          <th>CE IV %</th>
+          <th>PE IV %</th>
+        </tr>
+      </thead>
+      <tbody id="chain-body">
+        <tr><td colspan="8" class="empty-cell">Click Demo or connect Kite to begin</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Price Movement — Intraday</div>
+  <div class="chart-wrap">
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#2563eb"></div>Future Price</div>
+      <div class="leg-item"><div class="leg-dot leg-dash" style="border-color:#16a34a"></div>CE IV %</div>
+      <div class="leg-item"><div class="leg-dot leg-dash" style="border-color:#dc2626"></div>PE IV %</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:220px">
+      <canvas id="price-chart" role="img" aria-label="Nifty intraday future price line chart">Intraday price chart</canvas>
+    </div>
+  </div>
+
+  <div class="section-label">OI Build-Up</div>
+  <div class="chart-wrap">
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(37,99,235,0.6)"></div>Total OI</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:160px">
+      <canvas id="oi-chart" role="img" aria-label="OI build-up bar chart">OI chart</canvas>
+    </div>
+  </div>
+
+  <div class="section-label" id="report-section" style="display:none">Daily Report</div>
+  <div class="report-card" id="report-card" style="display:none"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

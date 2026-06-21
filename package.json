@@ -1,0 +1,13 @@
+{
+  "name": "nifty-dashboard",
+  "version": "1.0.0",
+  "description": "Nifty Options Live Trading Dashboard",
+  "main": "proxy.js",
+  "scripts": {
+    "start": "node proxy.js",
+    "dev":   "node proxy.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
